@@ -123,6 +123,11 @@ export function PrivacyPage() {
               </li>
             )}
             <li>
+              <strong>The iPhone app</strong> checks crumbs-up.com for a newer version of its pages,
+              and asks Apple’s App Store which version of the app is out. Neither is sent anything
+              about you.
+            </li>
+            <li>
               <strong>Sending feedback</strong> sends what you write, the email address you give for
               a reply (if any), the screen you came from, the app’s version and your browser’s name
               and version, so a bug can be found. Only the people who run Crumbs Up read it; it

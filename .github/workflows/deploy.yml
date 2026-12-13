@@ -35,11 +35,19 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
       - run: npm ci
+      - name: Name the build
+        # The commit, for the iPhone app's live updates: the build bakes it in
+        # and latest.json says it, so the app can tell what it is running.
+        run: echo "BUNDLE_VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - name: Build
         run: npm run build
         env:
           # "/<repo>/" for a project site, "/" for a custom domain.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      - name: Package the site for the iPhone app
+        # dist/app/latest.json and the zip it names. The app fetches them from
+        # crumbs-up.com (src/lib/live-update).
+        run: node scripts/live-update-bundle.mjs
       - name: Serve the app for deep links
         # Pages has no rewrite rules; its 404 page doubles as the app shell.
         # The privacy page gets a real file of its own, because the people and

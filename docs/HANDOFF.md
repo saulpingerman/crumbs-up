@@ -127,7 +127,26 @@ uploaded on 15 November 2026, then submitted for App Review the same day with au
   add them later, use native plugins that return an ID token (an iOS OAuth client for Google; the
   App ID added to Supabase's Apple Client IDs, after the Services ID).
 - **No service worker** in the app: `UpdatePrompt` isn't rendered there, so nothing registers
-  one. App updates come through the App Store.
+  one.
+- **Live updates** (added 12 December 2026, `src/lib/live-update/`, with
+  `@capgo/capacitor-updater` and its maker's cloud switched off). Each deploy runs
+  `scripts/live-update-bundle.mjs`, which publishes `crumbs-up.com/app/latest.json` and
+  `app/bundle-<commit>.zip`. Every build bakes in its commit (`__BUNDLE_VERSION__`, also shown
+  in Settings' footer). The app looks on launch and hourly when brought back; if the manifest
+  names other files, it downloads them (checksum checked), and switches after the app has been
+  closed or left for 10 minutes, so no one is interrupted. It holds while the app's version
+  isn't on the App Store yet (Apple's public lookup), so App Review and TestFlight always see
+  the submitted build; files that need a newer shell than `MIN_NATIVE` wait for the App Store
+  update. Journal data (IndexedDB, localStorage) carries over: same origin.
+  To test in the simulator against this Mac: build a "newer" version with
+  `VITE_LIVE_UPDATE_TEST=1 VITE_LIVE_UPDATE_URL=http://127.0.0.1:8899/app/latest.json
+BUNDLE_VERSION=test-b npx vite build`, package it with
+  `LIVE_UPDATE_ORIGIN=http://127.0.0.1:8899 BUNDLE_VERSION=test-b node
+scripts/live-update-bundle.mjs`, copy `dist/app` aside and serve its parent with
+  `python3 -m http.server 8899 --bind 127.0.0.1`; then build `test-a` the same way,
+  `LIVE_UPDATE_TEST=1 npx cap sync ios` (allows http), build for the simulator and watch
+  `xcrun simctl launch --console-pty`: lines starting `[live-update]` say what it does. Open,
+  close, reopen, switch to another app and back: it is running `test-b`.
 - **Once it has an App Store id:** add `<meta name="apple-itunes-app" content="app-id=…">` to
   `index.html` for Safari's "Open in the app" banner.
 

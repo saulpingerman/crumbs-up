@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -9,9 +10,31 @@ import pkg from './package.json' with { type: 'json' }
 // sub-path such as GitHub Pages' `/<repo>/`. It must start and end with `/`.
 const base = process.env.BASE_PATH ?? '/'
 
+/**
+ * Which build of the site this is, for the iPhone app's live updates: the
+ * commit, as the deploy sets it (BUNDLE_VERSION), or as git says. Files built
+ * from uncommitted changes say so, so they never pass for a deployed build.
+ */
+function bundleVersion(): string {
+  if (process.env.BUNDLE_VERSION) return process.env.BUNDLE_VERSION
+  const git = (args: string) =>
+    execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  try {
+    const commit = git('rev-parse --short=7 HEAD')
+    return git('status --porcelain') ? `${commit}-local` : commit
+  } catch {
+    return 'dev'
+  }
+}
+
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUNDLE_VERSION__: JSON.stringify(bundleVersion()),
+  },
   plugins: [
     react(),
     tailwindcss(),

@@ -180,7 +180,7 @@ export function SettingsPage() {
         <DataCard />
 
         <p className="px-2 text-center text-xs leading-relaxed text-ink-faint">
-          Crumbs Up {__APP_VERSION__} ·{' '}
+          Crumbs Up {__APP_VERSION__} ({__BUNDLE_VERSION__}) ·{' '}
           {signedIn
             ? 'Your journal lives on this device and in your account.'
             : 'Your journal lives on this device and is never uploaded.'}{' '}
