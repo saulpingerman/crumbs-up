@@ -18,7 +18,7 @@ export const FEEDBACK_EMAIL = 'help@crumbs-up.com'
 /** What goes with every report, so a bug can be reproduced. */
 function context() {
   return {
-    app_version: __APP_VERSION__,
+    app_version: `${__APP_VERSION__}+${__BUNDLE_VERSION__}`.slice(0, 40),
     device: navigator.userAgent.slice(0, 400),
   }
 }

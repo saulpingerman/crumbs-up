@@ -21,6 +21,12 @@ before starting.
 - **Email wording** lives in `supabase/templates/` and `supabase/config.toml` for the local
   stack. The live project's copies are pasted by hand into Supabase → Authentication → Emails →
   Templates, so a change there needs the owner too.
+- **The iPhone app updates itself from the website** (live updates, `src/lib/live-update/`):
+  every deploy also publishes `crumbs-up.com/app/latest.json` and a zip of the site, and the
+  app switches to them after it has been closed. Web-only changes reach the app that way, with no
+  App Store review. A change that needs the native shell (a new Capacitor plugin, Info.plist,
+  icons) needs a new App Store build: raise `MIN_NATIVE` in `scripts/live-update-bundle.mjs` to
+  that build's version in the same change, so older apps don't get files they can't run.
 - **Secrets never go in the repo.** `.env.production` holds only public values (Supabase URL
   and publishable key, Google OAuth client id).
 
@@ -39,5 +45,8 @@ before starting.
   views).
 - The service worker is `autoUpdate`; `src/app/UpdatePrompt.tsx` reloads into a new version
   unless the person is on `/rate`.
+- Live updates hold while the installed app's version isn't on the App Store yet (Apple's
+  lookup), so App Review and TestFlight see exactly the submitted build. To test them in the
+  simulator against this computer, see docs/HANDOFF.md.
 - `index.html` moves any `http:` visit (other than localhost or an IP) to `https:` before
   anything runs; the app needs a secure page.

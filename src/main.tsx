@@ -4,7 +4,11 @@ import './styles/index.css'
 import { App } from './app/App'
 import { toast } from 'sonner'
 import { cloudConfigured } from './lib/cloud/client'
+import { isNativeApp } from './lib/native'
 import { applyTheme, watchSystemTheme } from './lib/settings'
+
+// Inside the iPhone app: confirm these files started, then look for newer ones.
+if (isNativeApp) void import('./lib/live-update').then(({ startLiveUpdates }) => startLiveUpdates())
 
 applyTheme()
 watchSystemTheme()

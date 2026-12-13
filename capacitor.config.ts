@@ -13,6 +13,23 @@ const config: CapacitorConfig = {
     contentInset: 'never',
     backgroundColor: '#faf4e8',
   },
+  plugins: {
+    // Live updates (src/lib/live-update): the app fetches newer web files from
+    // crumbs-up.com itself. The plugin's own update service is switched off,
+    // and so are its reports to its maker: nothing goes anywhere but
+    // crumbs-up.com and Apple's App Store lookup.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      updateUrl: '',
+      statsUrl: '',
+      channelUrl: '',
+      // After a switch, open on the screen the person was on.
+      keepUrlPathAfterReload: true,
+      // Downloads must be https, except in a simulator test against this computer
+      // (LIVE_UPDATE_TEST=1 npx cap sync ios).
+      httpsOnly: !process.env.LIVE_UPDATE_TEST,
+    },
+  },
 }
 
 export default config
